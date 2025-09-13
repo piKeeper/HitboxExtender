@@ -1,0 +1,25 @@
+-- LocalScript (place inside StarterPlayerScripts)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- function to enlarge hitbox
+local function extendHitbox(character)
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.Size = Vector3.new(10, 10, 10) -- change size (default is 2,2,1)
+        hrp.Transparency = 1 -- keep it invisible
+        hrp.Massless = true
+        hrp.CanCollide = false
+    end
+end
+
+-- loop through all existing players
+for _, player in ipairs(Players:GetPlayers()) do
+    if player ~= LocalPlayer and player.Character then
+        extendHitbox(player.Character)
+    end
+    player.CharacterAdded:Connect(function(char)
+        extendHitbox(char)
+    end)
+end
