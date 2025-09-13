@@ -1,0 +1,56 @@
+-- LocalScript in StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+
+-- size you want the hitbox to be
+local NEW_SIZE = Vector3.new(10, 10, 10) -- default HRP size is (2, 2, 1)
+
+-- function to resize HRP
+local function extendHitbox(character)
+    local hrp = character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.Size = NEW_SIZE
+        hrp.Transparency = 1 -- keep invisible
+        hrp.CanCollide = false
+        hrp.Massless = true
+    end
+end
+
+-- handle a single model if it has humanoid
+local function checkModel(model)
+    if model:FindFirstChildOfClass("Humanoid") then
+        extendHitbox(model)
+        model.ChildAdded:Connect(function(child)
+            if child:IsA("HumanoidRootPart") then
+                extendHitbox(model)
+            end
+        end)
+    end
+end
+
+-- watch all players
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(extendHitbox)
+end)
+
+for _, player in ipairs(Players:GetPlayers()) do
+    if player.Character then
+        extendHitbox(player.Character)
+    end
+    player.CharacterAdded:Connect(extendHitbox)
+end
+
+-- also watch NPCs and other humanoid models in workspace
+for _, obj in ipairs(Workspace:GetDescendants()) do
+    if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then
+        extendHitbox(obj)
+    end
+end
+
+Workspace.DescendantAdded:Connect(function(desc)
+    if desc:IsA("Model") and desc:FindFirstChildOfClass("Humanoid") then
+        extendHitbox(desc)
+    end
+end)
